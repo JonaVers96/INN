@@ -400,7 +400,7 @@ const SupervisorPage = () => {
             <span className="text-xs text-slate-400">
               {t(
                 "supervisor_page.enable_checks_info",
-                "Spelers kunnen alle getallen invullen zonder dat ze gecontroleerd worden.",
+                "De ingevulde getallen van spelers worden gecontroleerd op juistheid.",
               )}
             </span>
           </span>
