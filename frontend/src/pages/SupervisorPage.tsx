@@ -20,16 +20,16 @@ const SupervisorPage = () => {
   const [tableCount, setTableCount] = useState(0);
   const [isAddingTable, setIsAddingTable] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [skipChecks, setSkipChecks] = useState(false);
-  const [isSavingSkipChecks, setIsSavingSkipChecks] = useState(false);
+  const [enableChecks, setEnableChecks] = useState(false);
+  const [isSavingEnableChecks, setIsSavingEnableChecks] = useState(false);
   const [language, setLanguage] = useState("en");
   
   useEffect(() => {
     axios
       .get(
-        `${import.meta.env.VITE_API_BASE_URL}/api/supervisor/${supervisorId}/skip-checks`,
+        `${import.meta.env.VITE_API_BASE_URL}/api/supervisor/${supervisorId}/enable-checks`,
       )
-      .then((response) => setSkipChecks(response.data.skipChecks))
+      .then((response) => setEnableChecks(response.data.enableChecks))
       .catch((error) =>
         console.error("Fout bij ophalen van de controle-instelling:", error),
       );
@@ -170,22 +170,22 @@ const SupervisorPage = () => {
     };
   }, [connection]);
 
-    const handleToggleSkipChecks = async () => {
-    if (isSavingSkipChecks) return;
+    const handleToggleEnableChecks = async () => {
+    if (isSavingEnableChecks) return;
 
-    const newValue = !skipChecks;
-    setIsSavingSkipChecks(true);
+    const newValue = !enableChecks;
+    setIsSavingEnableChecks(true);
     try {
       const response = await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/api/supervisor/${supervisorId}/skip-checks`,
+        `${import.meta.env.VITE_API_BASE_URL}/api/supervisor/${supervisorId}/enable-checks`,
         newValue,
         { headers: { "Content-Type": "application/json" } },
       );
-      setSkipChecks(response.data.skipChecks);
+      setEnableChecks(response.data.enableChecks);
     } catch (error) {
       console.error("Fout bij wijzigen van de controle-instelling:", error);
     } finally {
-      setIsSavingSkipChecks(false);
+      setIsSavingEnableChecks(false);
     }
   };
 
@@ -395,11 +395,11 @@ const SupervisorPage = () => {
         <label className="flex items-center justify-between gap-4 cursor-pointer">
           <span className="flex flex-col">
             <span className="font-bold text-slate-700">
-              {t("supervisor_page.skip_checks", "Controles uitschakelen")}
+              {t("supervisor_page.enable_checks", "Controles inschakelen")}
             </span>
             <span className="text-xs text-slate-400">
               {t(
-                "supervisor_page.skip_checks_info",
+                "supervisor_page.enable_checks_info",
                 "Spelers kunnen alle getallen invullen zonder dat ze gecontroleerd worden.",
               )}
             </span>
@@ -407,16 +407,16 @@ const SupervisorPage = () => {
           <button
             type="button"
             role="switch"
-            aria-checked={skipChecks}
-            onClick={handleToggleSkipChecks}
-            disabled={isSavingSkipChecks}
+            aria-checked={enableChecks}
+            onClick={handleToggleEnableChecks}
+            disabled={isSavingEnableChecks}
             className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-              skipChecks ? "bg-amber-500" : "bg-slate-300"
+              enableChecks ? "bg-amber-500" : "bg-slate-300"
             }`}
           >
             <span
               className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                skipChecks ? "translate-x-5" : "translate-x-0"
+                enableChecks ? "translate-x-5" : "translate-x-0"
               }`}
             />
           </button>
