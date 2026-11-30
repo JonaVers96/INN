@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import EventCardDisplay from "../EventCardDisplay";
 import type { useEventCards } from "../../hooks/useEventCards";
@@ -6,6 +7,7 @@ type Props = { eventCards: ReturnType<typeof useEventCards> };
 
 const EventCardsOverlay = ({ eventCards }: Props) => {
   const { t } = useTranslation("eventData");
+  const [diceActionStarted, setDiceActionStarted] = useState(false);
   const {
     eventPhase,
     currentPack,
@@ -58,7 +60,12 @@ const EventCardsOverlay = ({ eventCards }: Props) => {
               {currentPack.map((card) => (
                 <div
                   key={card.id}
-                  onClick={() => !selectedCard && selectCard(card)}
+                  onClick={() => {
+                    if (!selectedCard) {
+                      setDiceActionStarted(false);
+                      selectCard(card);
+                    }
+                  }}
                   className={`cursor-pointer transition-all duration-300 rounded-3xl ${
                     selectedCard?.id === card.id
                       ? "invisible"
@@ -81,16 +88,23 @@ const EventCardsOverlay = ({ eventCards }: Props) => {
                     <EventCardDisplay
                       card={selectedCard}
                       mode="confirm"
-                      onConfirm={(_cardId, conditionId) =>
-                        confirmCard(conditionId)
-                      }
+                      onConfirm={(_cardId, conditionId) => {
+                        setDiceActionStarted(false);
+                        confirmCard(conditionId);
+                      }}
+                      onDiceActionChange={setDiceActionStarted}
                     />
-                    <button
-                      onClick={() => selectCard(null)}
-                      className="mt-2 w-full text-slate-300 hover:text-white text-xs text-center"
-                    >
-                      {t("event_cards.back")}
-                    </button>
+                    {!diceActionStarted && (
+                      <button
+                        onClick={() => {
+                          setDiceActionStarted(false);
+                          selectCard(null);
+                        }}
+                        className="mt-2 w-full text-slate-300 hover:text-white text-xs text-center"
+                      >
+                        {t("event_cards.back")}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
