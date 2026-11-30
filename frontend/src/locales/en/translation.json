@@ -229,8 +229,8 @@
     "adding_table": "Adding table...",
     "settings": "Settings",
     "close_settings": "Close",
-    "skip_checks": "Disable checks",
-    "skip_checks_info": "Players can enter any numbers without them being checked.",
+    "enable_checks": "Enable checks",
+    "enable_checks_info": "The numbers entered by players will be checked for accuracy.",
     "language": "Language",
     "language_info": "Choose the language for the game."    
   },
