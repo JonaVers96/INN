@@ -15,7 +15,6 @@ import GamePage from "./pages/GamePage.tsx";
 import StudentPhasePage from "./pages/StudentPhasePage.tsx";
 import EventPage from "./pages/EventPage.tsx";
 import RequirePlayerSession from "./layouts/RequirePlayerSession.tsx";
-import RequireCharacter from "./layouts/RequireCharacter.tsx";
 
 const browserRouter = createBrowserRouter([
   { path: "/", element: <App /> },
@@ -32,7 +31,6 @@ const browserRouter = createBrowserRouter([
         element: <PlayerGameLayout />,
         children: [
           {
-            element: <RequireCharacter />,
             children: [
               { path: "/character-discovery", element: <CharacterDiscoveryPage /> },
               { path: "/student-phase", element: <StudentPhasePage /> },
