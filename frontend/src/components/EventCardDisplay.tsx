@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { EventCard, EventCardOption } from "../types/EventCardType";
@@ -8,6 +8,7 @@ interface EventCardProps {
   mode?: "choose" | "confirm" | "readonly";
   readOnlyConditionId?: string | null;
   onConfirm?: (cardId: string, conditionId: string | null) => void;
+  onDiceActionChange?: (started: boolean) => void;
 }
 
 const isDiceCard = (card: EventCard) => card.type === "DiceRoll";
@@ -17,11 +18,21 @@ const EventCardDisplay: React.FC<EventCardProps> = ({
   mode = "choose",
   readOnlyConditionId,
   onConfirm,
+  onDiceActionChange,
 }) => {
   const { t } = useTranslation("eventData");
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [rolledOption, setRolledOption] = useState<string | null>(null);
   const [isRolling, setIsRolling] = useState(false);
+  const rollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rollIntervalRef.current) {
+        clearInterval(rollIntervalRef.current);
+      }
+    };
+  }, []);
 
   const formatCurrency = (val: number) =>
     new Intl.NumberFormat("nl-BE", {
@@ -43,15 +54,19 @@ const EventCardDisplay: React.FC<EventCardProps> = ({
 
   const handleRoll = () => {
     setIsRolling(true);
+    setRolledOption(null);
+    setSelectedOption(null);
+    onDiceActionChange?.(true);
     let counter = 0;
     const total = 15;
-    const interval = setInterval(() => {
+    rollIntervalRef.current = setInterval(() => {
       const random =
         card.options[Math.floor(Math.random() * card.options.length)];
       setSelectedOption(random.conditionId);
       counter++;
       if (counter >= total) {
-        clearInterval(interval);
+        clearInterval(rollIntervalRef.current!);
+        rollIntervalRef.current = null;
         const final =
           card.options[Math.floor(Math.random() * card.options.length)];
         setRolledOption(final.conditionId);
