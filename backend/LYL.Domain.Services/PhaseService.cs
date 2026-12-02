@@ -150,7 +150,7 @@ public class PhaseService : IPhaseService
         var (room, player) = await roomRepo.GetPlayerOrThrowAsync(roomCode, playerId);
         var dossierData = PrepareDossierData(player, request);
 
-        if (room.Host.SkipChecks)
+        if (!room.Host.EnableChecks)
         {
             player.DossierState.AcceptWithoutCheck(dossierData);
             return new DossierCheckResult(true, []);
@@ -166,7 +166,7 @@ public class PhaseService : IPhaseService
         var dossierData = PrepareDossierData(player, request);
 
         //TODO: just a quick way to go to nextphase rn
-        if (room.Host.SkipChecks)
+        if (!room.Host.EnableChecks)
         {
             player.DossierState.AcceptWithoutCheck(dossierData);
             if (player.DossierState is FirstWorkphaseState) player.DossierState.NextPhase(player);

@@ -53,7 +53,7 @@ public class TestPhaseService
     var character = new Character { ChosenJob = new Job { StartNet = 2450 } };
     var dossier = new Dossier(character, livingSituation); // pas aan
 
-    var room = new GameRoom(new Supervisor(), RoomCode);
+    var room = new GameRoom(new Supervisor { EnableChecks = true }, RoomCode);
     var table = room.Tables[0];
 
     var player = new Player
