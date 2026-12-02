@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { EventCard, EventCardOption } from "../types/EventCardType";
-import { formatCurrency as formatEuro } from "../utils/formatters";
-import { useCharacter } from "../hooks/useCharacter";
 
 interface EventCardProps {
   card: EventCard;
@@ -14,27 +12,6 @@ interface EventCardProps {
 }
 
 const isDiceCard = (card: EventCard) => card.type === "DiceRoll";
-const isCircleCard = (card: EventCard) => card.type === "CircleCount";
-
-const getSkillIds = (relatedSkill?: string): string[] => {
-  switch (relatedSkill) {
-    case "time_with_family":
-      return ["family"];
-    case "education_and_training":
-      return ["education"];
-    case "healthy_living":
-      return ["health"];
-    case "social_life_or_volunteer":
-      return ["social", "volunteering"];
-    case "healthy_living_or_social_life":
-      return ["health", "social"];
-    default:
-      return [];
-  }
-};
-
-const getDiceCondition = (roll: number): string =>
-  roll <= 2 ? "1-2" : roll <= 4 ? "3-4" : "5-6";
 
 const EventCardDisplay: React.FC<EventCardProps> = ({
   card,
@@ -44,7 +21,6 @@ const EventCardDisplay: React.FC<EventCardProps> = ({
   onDiceActionChange,
 }) => {
   const { t } = useTranslation("eventData");
-  const { character } = useCharacter();
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [rolledOption, setRolledOption] = useState<string | null>(null);
   const [isRolling, setIsRolling] = useState(false);
@@ -58,19 +34,13 @@ const EventCardDisplay: React.FC<EventCardProps> = ({
     };
   }, []);
 
-  const formatCurrency = (val: number) => formatEuro(Math.abs(val));
-
-  const getCrossCount = (relatedSkill?: string): number => {
-    if (!character) return 0;
-    const options = character.studentPhase.categories;
-    return getSkillIds(relatedSkill).reduce((total, id) => {
-      const option = options.find((category) => category.id === id);
-      return total + (option?.preFilledSlots ?? 0);
-    }, 0);
-  };
-
-  const circleCount = getCrossCount("education_and_training");
-  const extraDiceRolls = getCrossCount(card.relatedSkill);
+  const formatCurrency = (val: number) =>
+    new Intl.NumberFormat("nl-BE", {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(Math.abs(val));
 
   const renderImpact = (option: EventCardOption) => {
     if (option.multiplier === "family_members" && option.amount)
@@ -83,7 +53,6 @@ const EventCardDisplay: React.FC<EventCardProps> = ({
   };
 
   const handleRoll = () => {
-    const rollCount = 1 + extraDiceRolls;
     setIsRolling(true);
     setRolledOption(null);
     setSelectedOption(null);
@@ -136,16 +105,11 @@ const EventCardDisplay: React.FC<EventCardProps> = ({
       <div className="p-4 bg-white flex-1 flex flex-col gap-2">
         <div className="flex flex-col gap-1">
           {card.options.map((opt, i) => {
-            const activeConditionId = isCircleCard(card)
-              ? String(circleCount)
-              : readOnlyConditionId;
             const isActive =
               mode === "readonly"
-                ? opt.conditionId === (readOnlyConditionId ?? activeConditionId)
+                ? opt.conditionId === readOnlyConditionId
                 : opt.conditionId === selectedOption ||
-                  opt.conditionId === rolledOption ||
-                  (isCircleCard(card) &&
-                    opt.conditionId === String(circleCount));
+                  opt.conditionId === rolledOption;
 
             return (
               <div
