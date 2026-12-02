@@ -1,4 +1,4 @@
-import  { useState } from "react";
+import { useState } from "react";
 import { Wheel } from "react-custom-roulette-r19";
 import { useTranslation } from "react-i18next";
 import Confetti from "react-confetti";
@@ -8,6 +8,53 @@ interface ChildrenWheelOverlayProps {
   predeterminedChildrenIndex: number;
   onChildrenAssigned: () => void;
 }
+
+const CHILD_ICON_COLOR = "#1e293b"; // slate-800: strak contrast op geel, koraal en teal
+
+// Neutraal, professioneel silhouet-icoon (24x24 viewBox)
+const ChildSilhouetteSvg = ({ className = "w-14 h-14" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className}
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="5.5" r="3" />
+    <path d="M16.5 11.5c0-1.38-1.12-2.5-2.5-2.5h-4c-1.38 0-2.5 1.12-2.5 2.5v4.5h2v5h5v-5h2v-4.5z" />
+  </svg>
+);
+
+// Genereert een strakke SVG data-URI voor op het rad
+const createChildrenIconURI = (count: number): string => {
+  if (count === 0) {
+    const zeroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60">
+      <text x="60" y="40" font-size="30" font-family="Montserrat, sans-serif" font-weight="800" text-anchor="middle" fill="${CHILD_ICON_COLOR}">0</text>
+    </svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(zeroSvg)}`;
+  }
+
+  const iconSize = 28;
+  const gap = 4;
+  const totalWidth = count * iconSize + (count - 1) * gap;
+  const startX = (120 - totalWidth) / 2;
+  const startY = (60 - iconSize) / 2;
+
+  const iconsMarkup = Array.from({ length: count })
+    .map((_, index) => {
+      const x = startX + index * (iconSize + gap);
+      return `<g transform="translate(${x}, ${startY}) scale(${iconSize / 24})" fill="${CHILD_ICON_COLOR}">
+        <circle cx="12" cy="5.5" r="3" />
+        <path d="M16.5 11.5c0-1.38-1.12-2.5-2.5-2.5h-4c-1.38 0-2.5 1.12-2.5 2.5v4.5h2v5h5v-5h2v-4.5z" />
+      </g>`;
+    })
+    .join("");
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60">
+    ${iconsMarkup}
+  </svg>`;
+
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+};
 
 const ChildrenWheelOverlay = ({
   isOpen,
@@ -24,25 +71,13 @@ const ChildrenWheelOverlay = ({
 
   const childrenOptions = [0, 1, 2, 3];
 
-  // Dynamische functie die het juiste aantal icoontjes genereert
- const createChildrenIconURI = (count: number) => {
-   const displayString = count === 0 ? "0" : Array(count).fill("👶").join("");
-
-   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60">
-      <text x="60" y="38" font-size="24" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#000">${displayString}</text>
-    </svg>`;
-
-   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
- };
-
-  // We mappen over de opties en bouwen de data-array voor het wiel
   const data = childrenOptions.map((count) => ({
     image: {
       uri: createChildrenIconURI(count),
-      offsetX: 60, // Duwt de icoontjes naar de buitenrand
+      offsetX: 60,
       offsetY: 0,
       landscape: true,
-      sizeMultiplier: 0.60,
+      sizeMultiplier: 0.6,
     },
   }));
 
@@ -127,33 +162,33 @@ const ChildrenWheelOverlay = ({
                 </div>
               ) : (
                 <div className="flex flex-col items-center">
-                  <div className="flex gap-4 text-7xl mb-4">
-                    {Array(winningChildren)
-                      .fill("👶")
-                      .map((emoji, index) => (
-                        <span
-                          key={index}
-                          className="drop-shadow-md animate-bounce-slight"
-                        >
-                          {emoji}
-                        </span>
-                      ))}
+                  <div className="flex items-center gap-4 mb-4 text-teal-800">
+                    {Array.from({ length: winningChildren }).map((_, index) => (
+                      <div
+                        key={index}
+                        className="p-3 rounded-2xl bg-teal-100/80 border border-teal-200 shadow-sm animate-bounce-slight"
+                      >
+                        <ChildSilhouetteSvg className="w-14 h-14 text-teal-800" />
+                      </div>
+                    ))}
                   </div>
                   <p className="text-xl font-bold text-teal-800">
-                    {t("children_wheel.you_got_children", { count: winningChildren })}
+                    {t("children_wheel.you_got_children", {
+                      count: winningChildren,
+                    })}
                   </p>
                 </div>
               )}
             </div>
 
             <button
-              className="bg-teal-600 hover:bg-teal-700 text-white font-black py-4 px-10 rounded-full shadow-lg transition-transform hover:scale-105 uppercase tracking-wider"
+              className="bg-teal-600 hover:bg-teal-700 text-white font-black py-4 px-10 rounded-full shadow-lg transition-transform hover:scale-105 uppercase tracking-wider cursor-pointer"
               onClick={() => {
                 setShowResult(false);
                 onChildrenAssigned();
               }}
             >
-              {t("job_wheel.accept")}{" "}
+              {t("job_wheel.accept")}
             </button>
           </div>
         </>
