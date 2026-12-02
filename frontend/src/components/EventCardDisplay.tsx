@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { EventCard, EventCardOption } from "../types/EventCardType";
@@ -10,6 +10,7 @@ interface EventCardProps {
   mode?: "choose" | "confirm" | "readonly";
   readOnlyConditionId?: string | null;
   onConfirm?: (cardId: string, conditionId: string | null) => void;
+  onDiceActionChange?: (started: boolean) => void;
 }
 
 const isDiceCard = (card: EventCard) => card.type === "DiceRoll";
@@ -40,12 +41,22 @@ const EventCardDisplay: React.FC<EventCardProps> = ({
   mode = "choose",
   readOnlyConditionId,
   onConfirm,
+  onDiceActionChange,
 }) => {
   const { t } = useTranslation("eventData");
   const { character } = useCharacter();
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [rolledOption, setRolledOption] = useState<string | null>(null);
   const [isRolling, setIsRolling] = useState(false);
+  const rollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rollIntervalRef.current) {
+        clearInterval(rollIntervalRef.current);
+      }
+    };
+  }, []);
 
   const formatCurrency = (val: number) => formatEuro(Math.abs(val));
 
@@ -74,22 +85,23 @@ const EventCardDisplay: React.FC<EventCardProps> = ({
   const handleRoll = () => {
     const rollCount = 1 + extraDiceRolls;
     setIsRolling(true);
+    setRolledOption(null);
+    setSelectedOption(null);
+    onDiceActionChange?.(true);
     let counter = 0;
     const total = 15;
-    const interval = setInterval(() => {
-      const animationRoll = 1 + Math.floor(Math.random() * 6);
-      setSelectedOption(getDiceCondition(animationRoll));
+    rollIntervalRef.current = setInterval(() => {
+      const random =
+        card.options[Math.floor(Math.random() * card.options.length)];
+      setSelectedOption(random.conditionId);
       counter++;
       if (counter >= total) {
-        clearInterval(interval);
-        const rolls = Array.from(
-          { length: rollCount },
-          () => 1 + Math.floor(Math.random() * 6),
-        );
-        const finalRoll = Math.max(...rolls);
-        const finalCondition = getDiceCondition(finalRoll);
-        setRolledOption(finalCondition);
-        setSelectedOption(finalCondition);
+        clearInterval(rollIntervalRef.current!);
+        rollIntervalRef.current = null;
+        const final =
+          card.options[Math.floor(Math.random() * card.options.length)];
+        setRolledOption(final.conditionId);
+        setSelectedOption(final.conditionId);
         setIsRolling(false);
       }
     }, 100);

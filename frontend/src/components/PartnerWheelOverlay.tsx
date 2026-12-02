@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Wheel } from "react-custom-roulette-r19";
 import { useTranslation } from "react-i18next";
+import { useWheelScale } from "../hooks/useWheelScale";
 import type { Partner } from "../types/CharacterModel";
 import Confetti from "react-confetti";
 import { formatCurrency } from "../utils/formatters";
@@ -23,6 +24,7 @@ const PartnerWheelOverlay = ({
   const [mustSpin, setMustSpin] = useState(false);
   const [prizeIndex, setPrizeIndex] = useState(0);
   const [showResult, setShowResult] = useState(false);
+  const wheelScale = useWheelScale();
 
   if (!isOpen) return null;
 
@@ -65,7 +67,7 @@ const PartnerWheelOverlay = ({
   const winningPartner = partners[predeterminedPartnerIndex];
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/85 flex flex-col items-center justify-center backdrop-blur-md p-4 transition-opacity duration-500">
+    <div className="fixed inset-0 z-50 bg-slate-900/85 flex flex-col items-center justify-center-safe overflow-y-auto backdrop-blur-md p-4 transition-opacity duration-500">
       {!showResult ? (
         <div className="bg-white rounded-[2rem] shadow-2xl p-8 flex flex-col items-center max-w-lg w-full text-center border-4 border-teal-600 relative overflow-hidden">
           <h2 className="text-3xl font-black text-teal-800 mb-2">
@@ -75,28 +77,32 @@ const PartnerWheelOverlay = ({
             {t("partner_wheel.discover_partner")}
           </p>
 
-          <div className="mb-8 pointer-events-none drop-shadow-2xl">
-            <Wheel
-              mustStartSpinning={mustSpin}
-              prizeNumber={prizeIndex}
-              data={data}
-              spinDuration={0.3}
-              backgroundColors={["#f9bc2f", "#f08666", "#11b0a5"]}
-              textColors={["#000000"]}
-              outerBorderColor="#ffffff"
-              outerBorderWidth={5}
-              innerBorderColor="#ffffff"
-              innerBorderWidth={3}
-              radiusLineColor="#ffffff"
-              radiusLineWidth={2}
-              perpendicularText={true}
-              fontSize={12}
-              textDistance={55}
-              onStopSpinning={() => {
-                setMustSpin(false);
-                setTimeout(() => setShowResult(true), 400);
-              }}
-            />
+          <div
+            className="mb-6 pointer-events-none drop-shadow-2xl flex items-center justify-center"
+            style={{ width: wheelScale.size, height: wheelScale.size }}>
+            <div style={{ transform: `scale(${wheelScale.scale})` }}>
+              <Wheel
+                mustStartSpinning={mustSpin}
+                prizeNumber={prizeIndex}
+                data={data}
+                spinDuration={0.3}
+                backgroundColors={["#f9bc2f", "#f08666", "#11b0a5"]}
+                textColors={["#000000"]}
+                outerBorderColor="#ffffff"
+                outerBorderWidth={5}
+                innerBorderColor="#ffffff"
+                innerBorderWidth={3}
+                radiusLineColor="#ffffff"
+                radiusLineWidth={2}
+                perpendicularText={true}
+                fontSize={12}
+                textDistance={55}
+                onStopSpinning={() => {
+                  setMustSpin(false);
+                  setTimeout(() => setShowResult(true), 400);
+                }}
+              />
+            </div>
           </div>
 
           <button
