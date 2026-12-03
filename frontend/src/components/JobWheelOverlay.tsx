@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useWheelScale } from "../hooks/useWheelScale";
 import type { Job } from "../types/CharacterModel";
 import Confetti from "react-confetti";
+import { formatCurrency } from "../utils/formatters";
 
 interface JobWheelOverlayProps {
   isOpen: boolean;
@@ -37,9 +38,6 @@ const JobWheelOverlay = ({
       setMustSpin(true);
     }
   };
-
-  const formatCurrency = (amount: number) =>
-    `€ ${amount.toLocaleString("nl-BE")}`;
 
   const winningJob = jobs[predeterminedJobIndex];
 

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useWheelScale } from "../hooks/useWheelScale";
 import type { Partner } from "../types/CharacterModel";
 import Confetti from "react-confetti";
+import { formatCurrency } from "../utils/formatters";
 
 interface PartnerWheelOverlayProps {
   isOpen: boolean;
@@ -26,9 +27,6 @@ const PartnerWheelOverlay = ({
   const wheelScale = useWheelScale();
 
   if (!isOpen) return null;
-
-  const formatCurrency = (amount: number) =>
-    `€ ${amount.toLocaleString("nl-BE")}`;
 
   //we maken van currencyss een image zodat we ze netjes onder elkaar kunnen tonen in de wheel slices, 
   // aangezien die geen multiline text ondersteunen. 

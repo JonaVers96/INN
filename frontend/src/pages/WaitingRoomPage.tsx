@@ -5,6 +5,7 @@ import { useSignalR } from "../hooks/useSignalR";
 import { useNavigationBlocker } from "../hooks/useNavigationBlocker";
 import NavigationBlockedModal from "../components/NavigationBlockedModal";
 import { usePlayerLanguage } from "../hooks/usePlayerLanguage";
+import { phaseToRoute } from "../utils/phaseRoutes";
 
 const WaitingRoomPage = () => {
   const { t } = useTranslation();
@@ -26,7 +27,7 @@ const WaitingRoomPage = () => {
         "De docent heeft het spel gestart! Even 0.5s wachten op de database...",
       );
 
-      const targetRoute = startFase ? `/${startFase}` : "/character-discovery";
+      const targetRoute = phaseToRoute(startFase, roomCode ?? "");
 
       setTimeout(() => {
         navigate(targetRoute, { replace: true });
@@ -45,7 +46,7 @@ const WaitingRoomPage = () => {
       connection.off("GameStarted");
       connection.off("RoomClosed");
     };
-  }, [connection, navigate]);
+  }, [connection, navigate, roomCode]);
   // ----------------------------------------------------------
 
   const handleLeave = async () => {
@@ -101,6 +102,11 @@ const WaitingRoomPage = () => {
       </div>
 
       <NavigationBlockedModal open={isBlocked} onDismiss={dismiss} />
+      <img
+          src="/HOGENT_Logo_Pos_rgb.png"
+          alt="HOGENT"
+          className="absolute bottom-4 right-4 w-40 opacity-70"
+        />
     </div>
   );
 };
