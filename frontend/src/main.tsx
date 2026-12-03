@@ -30,10 +30,14 @@ const browserRouter = createBrowserRouter([
       {
         element: <PlayerGameLayout />,
         children: [
-          { path: "/character-discovery", element: <CharacterDiscoveryPage /> },
-          { path: "/student-phase", element: <StudentPhasePage /> },
-          { path: "/game", element: <GamePage /> },
-          { path: "/eventCard", element: <EventPage /> },
+          {
+            children: [
+              { path: "/character-discovery", element: <CharacterDiscoveryPage /> },
+              { path: "/student-phase", element: <StudentPhasePage /> },
+              { path: "/game", element: <GamePage /> },
+              { path: "/eventCard", element: <EventPage /> },
+            ],
+          },
         ],
       },
     ],

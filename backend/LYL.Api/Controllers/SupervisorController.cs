@@ -30,23 +30,23 @@ public class SupervisorController(IConfiguration configuration, ISupervisorRepos
         return Unauthorized();
     }
     
-    [HttpGet("{supervisorId:guid}/skip-checks")]
-    public async Task<IActionResult> GetSkipChecks(Guid supervisorId)
+    [HttpGet("{supervisorId:guid}/enable-checks")]
+    public async Task<IActionResult> GetEnableChecks(Guid supervisorId)
     {
         var supervisor = await supervisorRepository.GetByIdAsync(supervisorId);
         if (supervisor == null) return NotFound();
 
-        return Ok(new { skipChecks = supervisor.SkipChecks });
+        return Ok(new { enableChecks = supervisor.EnableChecks });
     }
 
-    [HttpPut("{supervisorId:guid}/skip-checks")]
-    public async Task<IActionResult> SetSkipChecks(Guid supervisorId, [FromBody] bool skipChecks)
+    [HttpPut("{supervisorId:guid}/enable-checks")]
+    public async Task<IActionResult> SetEnableChecks(Guid supervisorId, [FromBody] bool enableChecks)
     {
         var supervisor = await supervisorRepository.GetByIdAsync(supervisorId);
         if (supervisor == null) return NotFound();
 
-        supervisor.SkipChecks = skipChecks;
-        return Ok(new { skipChecks });
+        supervisor.EnableChecks = enableChecks;
+        return Ok(new { enableChecks });
     }
 
     [HttpGet("{supervisorId:guid}/language")]
